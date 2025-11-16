@@ -1,11 +1,11 @@
 import { HumanMessage } from "@langchain/core/messages";
 import { START, StateGraph } from "@langchain/langgraph";
 import fs from "fs";
-import { commsSpecialist } from "./comms_specialist.js";
-import { financialSpecialist } from "./financial_specialist.js";
-import { schedulingSpecialist } from "./scheduling_specialist.js";
-import { State } from "./state.js";
-import { supervisor } from "./supervisor.js";
+import { commsSpecialist } from "./comms_specialist";
+import { financialSpecialist } from "./financial_specialist";
+import { schedulingSpecialist } from "./scheduling_specialist";
+import { State } from "./state";
+import { supervisor } from "./supervisor";
 
 
 const graph = new StateGraph(State)
@@ -22,7 +22,7 @@ const graph = new StateGraph(State)
   .addEdge("comms_specialist", "supervisor")
   .compile();
 
-const result = await graph.invoke({ input: new HumanMessage("Olá") });
+const result = await graph.invoke({ messages: [new HumanMessage("Olá quero ver minha conta")] });
 console.log(result);
 
 const drawableGraph = await graph.getGraphAsync();

@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { ai } from "./google_genai.js";
-import type { State } from "./state.js";
+import { ai } from "./google_genai";
+import type { State } from "./state";
 import { ChatPromptTemplate, MessagesPlaceholder } from "@langchain/core/prompts";
 
 const routingTool = {

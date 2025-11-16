@@ -1,5 +1,5 @@
 import { HumanMessage } from "@langchain/core/messages";
-import type { State } from "./state.js";
+import type { State } from "./state";
 
 export const schedulingSpecialist = (state: typeof State.State) => {
   console.log(`schedulingSpecialist chamado`);

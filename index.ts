@@ -2,6 +2,7 @@ import { AIMessage, HumanMessage, type BaseMessage } from "@langchain/core/messa
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
 import fs from "fs";
+import { z } from "zod";
 
 const ai = new ChatGoogleGenerativeAI({
   model: "gemini-2.0-flash",
@@ -21,13 +22,28 @@ const State = Annotation.Root({
   nextNode: Annotation<string>,
 });
 
+const routingTool = {
+  name: "routing_tool",
+  description: "Selecione o próximo estado",
+  schema: z.object({
+    next: z.enum(["financial_specialist", "scheduling_specialist", "comms_specialist", "END"]),
+  })
+}
+
 const supervisor = async (state: typeof State.State) => {
   console.log(`Supervisor escolhendo o proximo`);
 
-  const nextNode = await ai.invoke("Escolha um desses próximos estados: \n1. financial_specialist\n2. scheduling_specialist\n3. comms_specialist\n4.END\nResponda apenas com o nome do especialista escolhido sem quebra de linha.");
+  const aiWithTool = ai.bindTools([routingTool], {
+    tool_choice: "routing_tool",
+  });
 
-  console.log(`Supervisor escolheu: '${nextNode.content.toString().replace(/\n/g, '')}'`);
-  return { nextNode: nextNode.content.toString().replace(/\n/g, '') };
+  const aiResponse = await aiWithTool.invoke("Escolha um desses próximos estados: \n1. financial_specialist\n2. scheduling_specialist\n3. comms_specialist\n4.END\nResponda apenas com o nome do especialista escolhido sem quebra de linha.");
+
+  if (aiResponse.tool_calls) {
+    return { nextNode: aiResponse.tool_calls?.[0]?.args.next };
+  } else {
+    return { nextNode: "END" };
+  }
 }
 
 const financialSpecialist = (state: typeof State.State) => {
@@ -61,15 +77,7 @@ const graph = new StateGraph(State)
   .addNode("comms_specialist", commsSpecialist)
   .addEdge(START, "supervisor")
   .addConditionalEdges("supervisor", (state: typeof State.State) => {
-    if (state.executedNodes == 0) {
-      return "financial_specialist";
-    } else if (state.executedNodes == 1) {
-      return "scheduling_specialist";
-    } else if (state.executedNodes == 2) {
-      return "comms_specialist";
-    } else {
-      return "END";
-    }
+    return state.nextNode;
   })
   .addEdge("financial_specialist", "supervisor")
   .addEdge("scheduling_specialist", "supervisor")

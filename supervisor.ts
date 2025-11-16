@@ -12,7 +12,7 @@ const routingTool = {
 }
 
 const prompt = ChatPromptTemplate.fromMessages([
-  ["system", "Você é um supervisor de um consultório, tome a melhor ação para atender a necessidade do cliente com base na conversa a seguir:"],
+  ["system", "Você é um supervisor de um consultório, tome a melhor ação para atender a necessidade do cliente e ao final de tudo chame o especialista de comunicação para enviar um email para o cliente. Com base nas conversas a seguir:"],
   new MessagesPlaceholder("messages"),
   ["human", "Escolha um desses próximos estados: \n1. financial_specialist\n2. scheduling_specialist\n3. comms_specialist\n4.END (Estado final caso não tenha mais nada para fazer)\nResponda apenas com o nome do especialista escolhido sem quebra de linha."],
 ]);
